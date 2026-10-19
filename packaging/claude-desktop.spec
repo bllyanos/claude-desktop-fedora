@@ -89,7 +89,7 @@ install -Dpm0644 %{buildroot}%{appdir}/resources/linux-mime/com.anthropic.Claude
     %{buildroot}%{_datadir}/mime/packages/com.anthropic.Claude.xml
 
 # Only newer builds ship the `ccd` terminal launcher; link it when present.
-: > files.list
+echo %{_bindir}/claude-desktop > files.list
 if [ -x %{buildroot}%{appdir}/resources/bin/ccd ]; then
     ln -s ../lib/claude-desktop/resources/bin/ccd %{buildroot}%{_bindir}/ccd
     echo %{_bindir}/ccd >> files.list
@@ -102,7 +102,6 @@ rm -rf %{buildroot}%{_datadir}/doc %{buildroot}%{_datadir}/lintian
 %defattr(-,root,root,-)
 %license %{_licensedir}/%{name}/copyright
 %{appdir}
-%{_bindir}/claude-desktop
 %{_datadir}/applications/com.anthropic.Claude.desktop
 %{_datadir}/icons/hicolor/*/apps/claude-desktop.png
 %{_datadir}/gnome-shell/search-providers/com.anthropic.Claude.search-provider.ini
