@@ -11,18 +11,31 @@ of the Debian dependencies and maintainer scripts.
 > is proprietary, so this repo ships no binaries: the build downloads the
 > `.deb` from Anthropic and builds the RPM on your machine.
 
-## Build
+## Install
 
 ```sh
-sudo dnf install rpm-build binutils gnupg2
-scripts/build-rpm.sh            # latest version
-scripts/build-rpm.sh 2.42304.0  # a specific version
-sudo dnf install dist/claude-desktop-*.rpm
+sudo dnf install rpm-build binutils gnupg2   # once
+./install-latest.sh                          # Chat and Claude Code
+./install-latest.sh --include-cowork         # also Cowork
 ```
 
-`scripts/fetch-deb.sh` verifies the download before anything is built:
-pinned Anthropic key fingerprint, then the `InRelease` signature, then the
-`Packages` hash, then the `.deb` hash.
+The script builds the latest RPM, then installs it with `sudo dnf`.
+
+Cowork runs its tasks in a QEMU/KVM virtual machine. `--include-cowork`
+installs QEMU and OVMF, adds you to the `kvm` group, and loads `vhost_vsock`
+on every boot. Log out and back in afterwards for the group to apply. You can
+re-run the script with the flag later to add Cowork to an existing install.
+
+## Build only
+
+```sh
+scripts/build-rpm.sh            # latest version
+scripts/build-rpm.sh 2.42304.0  # a specific version
+```
+
+The RPM lands in `dist/`. `scripts/fetch-deb.sh` verifies the download before
+anything is built: pinned Anthropic key fingerprint, then the `InRelease`
+signature, then the `Packages` hash, then the `.deb` hash.
 
 ## What differs from the `.deb`
 
@@ -35,12 +48,15 @@ pinned Anthropic key fingerprint, then the `InRelease` signature, then the
 
 ## Updating
 
-The app does not update itself on Linux. Re-run `scripts/build-rpm.sh` and
-`sudo dnf upgrade dist/claude-desktop-*.rpm` when a new version is published.
+The app does not update itself on Linux. Re-run `./install-latest.sh` when a
+new version is published; it skips the build if that version is already in `dist/`.
 
 ## Layout
 
+- `install-latest.sh`: build and install
+- `scripts/lib/ui.sh`: colored output, step headers, spinner (honors `NO_COLOR`)
 - `scripts/lib/common.sh`: shared constants and helpers
+- `scripts/lib/cowork.sh`: Cowork packages and KVM host setup
 - `scripts/fetch-deb.sh`: download and verify the `.deb`
 - `scripts/build-rpm.sh`: extract the payload and run `rpmbuild`
 - `packaging/claude-desktop.spec`: the RPM spec
