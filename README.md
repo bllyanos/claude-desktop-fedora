@@ -1,0 +1,46 @@
+# claude-desktop-fedora
+
+Repackages Anthropic's official Claude Desktop `.deb` as an RPM for Fedora.
+
+Anthropic only publishes Claude Desktop for Debian-based distributions
+([docs](https://code.claude.com/docs/en/desktop-linux)). The app is a prebuilt
+Electron bundle, so converting it only needs a new spec file and a translation
+of the Debian dependencies and maintainer scripts.
+
+> This is an unofficial repackaging and is not supported by Anthropic. The app
+> is proprietary, so this repo ships no binaries: the build downloads the
+> `.deb` from Anthropic and builds the RPM on your machine.
+
+## Build
+
+```sh
+sudo dnf install rpm-build binutils gnupg2
+scripts/build-rpm.sh            # latest version
+scripts/build-rpm.sh 2.42304.0  # a specific version
+sudo dnf install dist/claude-desktop-*.rpm
+```
+
+`scripts/fetch-deb.sh` verifies the download before anything is built:
+pinned Anthropic key fingerprint, then the `InRelease` signature, then the
+`Packages` hash, then the `.deb` hash.
+
+## What differs from the `.deb`
+
+| `.deb` | RPM |
+| --- | --- |
+| `Depends`/`Recommends` on Debian names | Same dependencies under Fedora names |
+| `postinst` writes an AppArmor profile | Dropped (Fedora uses SELinux; the app runs unconfined) |
+| `postinst` registers Anthropic's apt repo | Dropped (no Fedora repo exists, rebuild to update) |
+| `postinst` copies the GNOME search provider and MIME XML | Shipped directly as package files |
+
+## Updating
+
+The app does not update itself on Linux. Re-run `scripts/build-rpm.sh` and
+`sudo dnf upgrade dist/claude-desktop-*.rpm` when a new version is published.
+
+## Layout
+
+- `scripts/lib/common.sh`: shared constants and helpers
+- `scripts/fetch-deb.sh`: download and verify the `.deb`
+- `scripts/build-rpm.sh`: extract the payload and run `rpmbuild`
+- `packaging/claude-desktop.spec`: the RPM spec
