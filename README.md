@@ -1,15 +1,18 @@
 # claude-desktop-fedora
 
-Repackages Anthropic's official Claude Desktop `.deb` as an RPM for Fedora.
+Automation scripts that repackage Anthropic's official Claude Desktop `.deb`
+as an RPM for Fedora, and install it with one command.
 
 Anthropic only publishes Claude Desktop for Debian-based distributions
 ([docs](https://code.claude.com/docs/en/desktop-linux)). The app is a prebuilt
 Electron bundle, so converting it only needs a new spec file and a translation
 of the Debian dependencies and maintainer scripts.
 
-> This is an unofficial repackaging and is not supported by Anthropic. The app
-> is proprietary, so this repo ships no binaries: the build downloads the
-> `.deb` from Anthropic and builds the RPM on your machine.
+> **Unofficial, and no binaries here.** This repo contains only scripts and an
+> RPM spec. It does not commit, host or distribute the app or any package built
+> from it. The scripts download the `.deb` from Anthropic, verify its signature
+> chain, and build the RPM on your machine. The app is proprietary software;
+> don't redistribute the RPM. Not supported or endorsed by Anthropic.
 
 ## Install
 
