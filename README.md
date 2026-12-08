@@ -37,7 +37,7 @@ scripts/build-rpm.sh 2.42304.0  # a specific version
 ```
 
 The RPM lands in `dist/`. `scripts/fetch-deb.sh` verifies the download before
-anything is built: pinned Anthropic key fingerprint, then the `InRelease`
+anything is built: pinned Anthropic key fingerprint, then the `Release` / `InRelease`
 signature, then the `Packages` hash, then the `.deb` hash.
 
 ## What differs from the `.deb`

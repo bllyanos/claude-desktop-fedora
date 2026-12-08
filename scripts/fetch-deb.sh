@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Download Anthropic's official claude-desktop .deb and verify it end to end:
-#   pinned key fingerprint -> InRelease signature -> Packages SHA256 -> .deb SHA256
+#   pinned key fingerprint -> Release signature -> Packages SHA256 -> .deb SHA256
 #
 # Usage: fetch-deb.sh <version|latest> <output-dir>
 # Prints the path of the verified .deb on stdout; progress goes to stderr.
@@ -61,8 +61,8 @@ verify_signing_key() {
 
 verify_release_signature() {
   local signer
-  signer="$(gpg --batch --status-fd 1 --verify "$WORK/InRelease" 2>/dev/null | awk '$2 == "VALIDSIG" { print $NF }')"
-  [[ "$signer" == "$SIGNING_KEY_FPR" ]] || die "InRelease is not signed by the pinned Anthropic key"
+  signer="$(gpg --batch --status-fd 1 --verify "$@" 2>/dev/null | awk '$2 == "VALIDSIG" { print $NF }')"
+  [[ "$signer" == "$SIGNING_KEY_FPR" ]] || die "Release is not signed by the pinned Anthropic key"
 }
 
 export GNUPGHOME="$WORK/gnupg"
@@ -73,14 +73,22 @@ fetch "$SIGNING_KEY_URL" "$WORK/key.asc"
 verify_signing_key
 ok "Signing key matches the pinned fingerprint"
 gpg --batch --quiet --import "$WORK/key.asc" 2>/dev/null
-fetch "$APT_URL/dists/stable/InRelease" "$WORK/InRelease"
-verify_release_signature
+# Prefer inline-signed InRelease, falling back to detached Release + Release.gpg (like apt).
+if curl -fsSL --retry 3 -o "$WORK/InRelease" "$APT_URL/dists/stable/InRelease" 2>/dev/null; then
+  RELEASE_FILE="$WORK/InRelease"
+  verify_release_signature "$WORK/InRelease"
+else
+  fetch "$APT_URL/dists/stable/Release" "$WORK/Release"
+  fetch "$APT_URL/dists/stable/Release.gpg" "$WORK/Release.gpg"
+  RELEASE_FILE="$WORK/Release"
+  verify_release_signature "$WORK/Release.gpg" "$WORK/Release"
+fi
 ok "Release signature is valid"
 
 PACKAGES_PATH="main/binary-$ARCH/Packages"
 fetch "$APT_URL/dists/stable/$PACKAGES_PATH" "$WORK/Packages"
-[[ "$(sha256_of "$WORK/Packages")" == "$(release_sha256 "$WORK/InRelease" "$PACKAGES_PATH")" ]] \
-  || die "Packages index does not match the signed InRelease"
+[[ "$(sha256_of "$WORK/Packages")" == "$(release_sha256 "$RELEASE_FILE" "$PACKAGES_PATH")" ]] \
+  || die "Packages index does not match the signed Release"
 ok "Package index ($ARCH) matches the signed Release"
 
 if [[ "$WANT_VERSION" == latest ]]; then

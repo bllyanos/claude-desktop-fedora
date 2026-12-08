@@ -94,6 +94,10 @@ if [ -x %{buildroot}%{appdir}/resources/bin/ccd ]; then
     ln -s ../lib/claude-desktop/resources/bin/ccd %{buildroot}%{_bindir}/ccd
     echo %{_bindir}/ccd >> files.list
 fi
+# Newer builds also ship a legacy pixmaps icon.
+if [ -e %{buildroot}%{_datadir}/pixmaps/claude-desktop.png ]; then
+    echo %{_datadir}/pixmaps/claude-desktop.png >> files.list
+fi
 
 install -Dpm0644 root/usr/share/doc/claude-desktop/copyright %{buildroot}%{_licensedir}/%{name}/copyright
 rm -rf %{buildroot}%{_datadir}/doc %{buildroot}%{_datadir}/lintian
